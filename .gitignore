@@ -31,3 +31,4 @@ filestash-enterprise
 # prebuild artifacts (source tarballs / temp dirs)
 prebuild/.cache/
 prebuild/tmp/
+Makefile.bak
