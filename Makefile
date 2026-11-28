@@ -16,5 +16,4 @@ build: prebuild
 		CGO_LDFLAGS="-L$(CURDIR)/prebuild/lib -L$(CURDIR)/prebuild -Wl,--gc-sections -Wl,--as-needed" \
 		go build -trimpath -ldflags="-s -w" --tags "fts5" -o dist/filestash$(if $(filter windows,$(GOOS)),.exe) cmd/main.go && \
 		strip --strip-all dist/filestash$(if $(filter windows,$(GOOS)),.exe); \
-		upx --best --lzma dist/filestash$(if $(filter windows,$(GOOS)),.exe) || true; \
 		end=$$(date +%s); echo "[build] elapsed: $$((end-start))s"
