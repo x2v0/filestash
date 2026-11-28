@@ -39,3 +39,44 @@
 - UPX `--best --lzma`: **70M → 14M** (20%, 5x сжатие)
 - UPX-шаг добавлен в `Makefile` после `strip --strip-all`
 - При запуске UPX-бинарник распаковывается в память (~1–2 сек, ~70M RAM на старте)
+
+## Образец упаковки (утверждено)
+
+Собираем Filestash.apk по аналогии с `mtapi` + `w2a`:
+
+- **mtapi** (https://github.com/x2v0/mtapi) — Go-сервер на `127.0.0.1:7788` внутри APK + WebView UI. Структура: `android/app/src/main/jniLibs/arm64-v8a/libmtapi-server.so`, `MainActivity.java` (`requestAllPermissions` + WebView + JS-interface), `Makefile` (`so`/`apk`/`install`/`clean`).
+- **w2a** (https://github.com/x2v0/w2a) — Go CLI-сборщик WebView-оболочек (`bin/wta`), патчит манифест, вливает HTML, подписывает APK.
+- **Filestash** повторяет схему mtapi: Go-бинарник → `libfilestash-server.so`, WebView на `http://127.0.0.1:<port>`, `MainActivity` с `exec` и `Foreground Service`, сборка APK через `w2a`/`wta`.
+
+### Структура Filestash-APK (план, по образцу mtapi)
+
+```
+filestash/
+├── Makefile                         # so / apk / install / clean
+├── android/app/src/main/
+│   ├── AndroidManifest.xml          # permissions + activity
+│   ├── java/.../MainActivity.java   # exec .so + WebView + Foreground Service
+│   ├── jniLibs/arm64-v8a/
+│   │   └── libfilestash-server.so   # Go-бинарник (tracked)
+│   └── res/
+├── prebuild/                        # статические .a (zlib, png, jpeg, ...)
+├── cmd/                             # Go-исходники Filestash
+└── dist/filestash                   # собранный бинарник (до копирования в .so)
+```
+
+### Отличия от mtapi
+
+- mtapi — это *API-bridge* (REST-эндпоинты), Filestash — *файловый менеджер* (WebView + UI на `http://127.0.0.1:8334/admin`).
+- Порт: у mtapi `7788`, у Filestash `8334` (уже работает и проверен на скрине).
+- Permissions: у mtapi 18+ dangerous, у Filestash — минимум (нужен только `INTERNET` + `FOREGROUND_SERVICE` + `POST_NOTIFICATIONS` для уведомления сервиса).
+- Keystore: `~/.config/w2a/keystore.p12` (общий с w2a) — переиспользуем, не создаём новый.
+
+### Порядок работ (по GOALS)
+
+1. [x] prebuild статических библиотек
+2. [x] Go-бинарник Filestash (`CGO_ENABLED=1 GOOS=android GOARCH=arm64`, static, без UPX)
+3. [ ] `MainActivity.java` + `AndroidManifest.xml` + `Foreground Service` (по образцу mtapi)
+4. [ ] Копирование `dist/filestash` → `jniLibs/arm64-v8a/libfilestash-server.so`
+5. [ ] Сборка APK через `w2a`/`wta` (или напрямую `aapt2` + `d8` + `apksigner`)
+6. [ ] Минимизация APK: `strip`, `zipalign`, minify resources
+7. [ ] Установка + запуск: `make install`, проверка WebView на `127.0.0.1:8334/admin`
