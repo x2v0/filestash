@@ -80,3 +80,19 @@ filestash/
 5. [ ] Сборка APK через `w2a`/`wta` (или напрямую `aapt2` + `d8` + `apksigner`)
 6. [ ] Минимизация APK: `strip`, `zipalign`, minify resources
 7. [ ] Установка + запуск: `make install`, проверка WebView на `127.0.0.1:8334/admin`
+
+## [x] Упаковка в APK (по образцу mtapi + w2a) — закрыто
+
+- [x] `MainActivity.java` — `exec` из `nativeLibraryDir`, WebView на `127.0.0.1:8334/admin`
+- [x] `AndroidManifest.xml` — `extractNativeLibs="true"`, `INTERNET`, `FOREGROUND_SERVICE`
+- [x] `jniLibs/arm64-v8a/libfilestash-server.so` — Go-бинарник (69 MB, до сжатия в zip — 22 MB APK)
+- [x] `wta.yaml` — `type: custom`, `custom.sources/jniLibs/manifest`, `app.package: dev.filestash`
+- [x] `Makefile` — цели `so` (копирование в jniLibs) и `apk` (сборка через wta)
+- [x] Фикс `WTA_SKIP_MANIFEST=1` в `w2a/internal/build/common.go` (коммит `f9e3a7a`)
+- [x] APK собран: `build/filestash.apk` (22 MB), установлен, WebView работает
+
+### Решённые проблемы
+
+- **UPX удалён** (`Makefile`): UPX-бинарник падал при `exec` в Android
+- **`Permission denied` при `exec` из `getFilesDir()`** — Android 10+ блокирует exec; фикс: `exec` из `nativeLibraryDir` + `extractNativeLibs="true"`
+- **Битый `AndroidManifest.xml`** после in-place патча `SetPackageInPlace` (`dev.filestash` длиннее `com.webtoapp`) — фикс: `WTA_SKIP_MANIFEST=1` + `if !skipManifest` в `applyCommon`
