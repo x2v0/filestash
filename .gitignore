@@ -32,3 +32,10 @@ filestash-enterprise
 prebuild/.cache/
 prebuild/tmp/
 Makefile.bak
+
+# Android build artifacts (rebuilt via `make apk`)
+build/
+android/app/src/main/jniLibs/arm64-v8a/libfilestash-server.so
+
+# editor/bak files
+*.bak
