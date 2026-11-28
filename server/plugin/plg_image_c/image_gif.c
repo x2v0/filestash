@@ -131,7 +131,7 @@ int DGifSlurp2(GifFileType *GifFile) {
       if (ImageSize > (SIZE_MAX / sizeof(GifPixelType))) {
         return GIF_ERROR;
       }
-      sp->RasterBits = (unsigned char *)reallocarray(NULL, ImageSize, sizeof(GifPixelType));
+      sp->RasterBits = (unsigned char *)malloc(ImageSize * sizeof(GifPixelType));
       if (sp->RasterBits == NULL) {
         return GIF_ERROR;
       }

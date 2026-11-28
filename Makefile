@@ -6,5 +6,21 @@ init:
 	go get ./...
 	go generate -x ./server/...
 
-build:
+# ---- prebuild: собрать статические библиотеки в ./prebuild (Termux/Android) ----
+PREFIX ?= /data/data/com.termux/files/usr
+PREBUILD_DIR ?= prebuild
+
+prebuild:
+	mkdir -p $(PREBUILD_DIR)
+	cp -v $(PREFIX)/lib/libz.a          $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libpng.a        $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libpng16.a      $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libjpeg.a       $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libgif.a        $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libwebp.a       $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/lib/libraw.a        $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/aarch64-linux-android/lib/libc++_static.a $(PREBUILD_DIR)/ || true
+	cp -v $(PREFIX)/aarch64-linux-android/lib/libc++abi.a    $(PREBUILD_DIR)/ || true
+
+build: prebuild
 	go build --tags "fts5" -o dist/filestash$(if $(filter windows,$(GOOS)),.exe) cmd/main.go

@@ -15,6 +15,7 @@ require (
 	github.com/duosecurity/duo_universal_golang v1.2.1
 	github.com/fclairamb/ftpserverlib v0.32.4
 	github.com/go-git/go-git/v6 v6.0.0-alpha.3
+	github.com/go-krb5/krb5 v0.1.1-0.20261120234438-212c1113b57b
 	github.com/go-ldap/ldap/v3 v3.4.13
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/go-sql-driver/mysql v1.9.3
@@ -105,7 +106,6 @@ require (
 	github.com/go-git/gcfg/v2 v2.0.2 // indirect
 	github.com/go-git/go-billy/v6 v6.0.0-alpha.1 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.3 // indirect
-	github.com/go-krb5/krb5 v0.1.1-0.20261120234438-212c1113b57b // indirect
 	github.com/go-krb5/x v0.4.1 // indirect
 	github.com/go-logr/logr v1.4.3 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
